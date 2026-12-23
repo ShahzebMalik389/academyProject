@@ -2,6 +2,7 @@
 import logo1 from '../assests/logo.png'
 import mohsin from '../assests/Mohsin-1.png'
 import video from '/src/School1.mp4'
+import aghaImage from '../Agha-re2.png';
 
 
 import { BookOpen, Award, ShieldCheck, Users, Code, Globe, PenTool, Sparkles } from 'lucide-react';
@@ -58,7 +59,9 @@ export default function Home({ onNavigate }: HomeProps) {
           </div>
 
           <div className="relative flow justify-center  items-center">
-            <div className="relative w-full max-w-md h-100  from-cyan-500/10 to-indigo-500/10 bg-[url('src/Agha-re2.png')] bg-center bg-cover border-slate-700/60 rounded-3xl p-4 flex flex-col justify-between overflow-hidden   shadow-2xl">
+            <div 
+           style={{ backgroundImage: `url(${aghaImage})` }}
+  className="relative w-full max-w-md h-[400px] bg-gradient-to-br from-cyan-500/10 to-indigo-500/10 bg-center bg-cover border border-slate-700/60 rounded-3xl p-4 flex flex-col justify-between overflow-hidden shadow-2xl">
               <div className="absolute -top-10 -right-10 w-40 h-40 bg-blue-500/20 rounded-full blur-3xl"></div>
               
               <div className="flex justify-between items-start">
