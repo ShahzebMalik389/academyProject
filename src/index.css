@@ -1,0 +1,58 @@
+@import "tailwindcss";
+.card{
+    height: 350px;
+    width: 290px;
+    background-color: aliceblue;
+    border-radius: 20px;
+    padding: 10px;
+}
+.card .top{
+    padding: 10px;
+display: flex;
+justify-content: space-between ;
+align-items: center;
+}
+.card .top img{
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    border: 1px solid black;
+}
+
+
+.card .center h3 span{
+font-size: 14px;
+color: #969393;
+margin-left: 10px;
+}
+.card .center div{
+    display: flex;
+    gap: 10px;
+    margin: 0;
+}
+.card .center{
+    display: flex;
+    flex-direction: column;
+    gap: 10px ;
+    margin-top: 20px;
+}
+.card .center h2{
+    margin: 0;
+}
+.card .center h3{
+    margin: 0;
+}
+.card .bottom{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.card .bottom div p{
+    margin: 0;
+    
+}
+.parent{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+}
