@@ -1,9 +1,8 @@
 
 import logo1 from '../assests/logo.png'
 import mohsin from '../assests/Mohsin-1.png'
-
 import aghaImage from '../Agha-re2.png';
-
+import heroImage from '../Hero-img1.jpg';
 
 import { BookOpen, Award, ShieldCheck, Users, Code, Globe, PenTool, Sparkles } from 'lucide-react';
 
@@ -16,7 +15,10 @@ export default function Home({ onNavigate }: HomeProps) {
   return (
     <div className="space-y-16 py-4">
       {/* Hero Section */}
-      <section className="relative overflow-hidden rounded-3xl bg-[url('src/Hero-img1.jpg')]  bg-center bg-cover  from-indigo-900 via-blue-900 to-slate-900 text-white shadow-2xl">
+      <section
+        className="relative overflow-hidden rounded-3xl bg-cover bg-center text-white shadow-2xl"
+        style={{ backgroundImage: `url(${heroImage})` }}
+      >
         
         <div className="absolute inset-0 bg-black/100 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-500/20 via-transparent to-transparent opacity-40"></div>
         <div className="mx-auto max-w-7xl px-8 py-16 lg:py-24 grid lg:grid-cols-2 gap-12 items-center relative z-10">
