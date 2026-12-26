@@ -1,7 +1,7 @@
 
 import logo1 from '../assests/logo.png'
 import mohsin from '../assests/Mohsin-1.png'
-import video from '/src/School1.mp4'
+
 import aghaImage from '../Agha-re2.png';
 
 
@@ -17,15 +17,7 @@ export default function Home({ onNavigate }: HomeProps) {
     <div className="space-y-16 py-4">
       {/* Hero Section */}
       <section className="relative overflow-hidden rounded-3xl bg-[url('src/Hero-img1.jpg')]  bg-center bg-cover  from-indigo-900 via-blue-900 to-slate-900 text-white shadow-2xl">
-        <video 
-        autoPlay
-        loop
-        muted
-        playsInline
-        className='absolute top-0 left-0 w-full h-full object-cover'
-        >
-         <source src={video} type='video/mp4' />
-        </video>
+        
         <div className="absolute inset-0 bg-black/100 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-blue-500/20 via-transparent to-transparent opacity-40"></div>
         <div className="mx-auto max-w-7xl px-8 py-16 lg:py-24 grid lg:grid-cols-2 gap-12 items-center relative z-10">
           <div className="space-y-6">
