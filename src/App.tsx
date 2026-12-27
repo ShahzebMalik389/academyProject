@@ -1,39 +1,188 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Home from './components/Home';
 import Courses from './components/Courses';
 import Dashboard from './components/Dashboard';
 import StudentPortal from './components/StudentPortal';
+import TeacherDashboard from './components/TeacherDashboard';
 import Contact from './components/Contact';
 import Login from './components/Login';
+import ChangeStudentPassword from './components/ChangeStudentPassword';
 import StaffMember from './components/StaffMember';
 import AcademyLogo from './components/AcademyLogo';
 import logo2 from './assests/logo.png'
-import { BookOpen, GraduationCap, Users, LayoutDashboard, Send, Menu, X, UserCog } from 'lucide-react';
+import {
+  BookOpen,
+  GraduationCap,
+  Users,
+  LayoutDashboard,
+  Send,
+  Menu,
+  X,
+  UserCog,
+  LogIn,
+  LogOut,
+} from 'lucide-react';
+import type { AuthUser } from './types';
+import {
+  AUTH_EXPIRED_EVENT,
+  authFetch,
+  clearAuthSession,
+  readAuthSession,
+  saveAuthSession,
+} from './utils/auth';
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
+interface AuthProfileResponse {
+  success: boolean;
+  message?: string;
+  user?: AuthUser;
+}
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('home');
-  const [targetId, setTargetId] = useState<string | undefined>(undefined);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [intendedTab, setIntendedTab] = useState<string | null>(null);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authNotice, setAuthNotice] = useState('');
+  const [authLoading, setAuthLoading] = useState(() => Boolean(readAuthSession()));
+  const [sessionExpiresAt, setSessionExpiresAt] = useState<number | null>(null);
 
-  const handleLogin = (username: string, password: string) => {
-    setIsLoggedIn(true);
-    if (intendedTab) {
-      setActiveTab(intendedTab);
-      setIntendedTab(null);
+  useEffect(() => {
+    let active = true;
+
+    const expireSession = () => {
+      clearAuthSession();
+      setAuthUser(null);
+      setSessionExpiresAt(null);
+      setAuthNotice('Your session expired. Please sign in again.');
+      setActiveTab('login');
+      setAuthLoading(false);
+    };
+
+    window.addEventListener(AUTH_EXPIRED_EVENT, expireSession);
+
+    const session = readAuthSession();
+    if (!session) {
+      setAuthLoading(false);
+      return () => window.removeEventListener(AUTH_EXPIRED_EVENT, expireSession);
     }
+
+    const validateSession = async () => {
+      let invalidSession = false;
+      try {
+        const response = await authFetch(`${API_BASE_URL}/api/auth/me`);
+        const data: AuthProfileResponse = await response.json();
+
+        if (response.status === 401) {
+          invalidSession = true;
+          throw new Error(data.message || 'Session expired. Please sign in again.');
+        }
+
+        if (!response.ok || !data.success || !data.user) {
+          throw new Error(data.message || 'Unable to validate your session.');
+        }
+
+        if (
+          data.user.role !== 'admin' &&
+          data.user.role !== 'teacher' &&
+          data.user.role !== 'student'
+        ) {
+          invalidSession = true;
+          throw new Error('This portal currently supports Admin, Teacher, and Student accounts.');
+        }
+
+        if (!active) return;
+
+        saveAuthSession({ ...session, user: data.user });
+        setAuthUser(data.user);
+        setSessionExpiresAt(session.expiresAt);
+        setActiveTab(
+          data.user.role === 'admin' || data.user.role === 'teacher'
+            ? 'dashboard'
+            : 'studentPortal'
+        );
+      } catch (error) {
+        if (!active) return;
+        if (invalidSession) clearAuthSession();
+        setAuthUser(null);
+        setSessionExpiresAt(null);
+        setAuthNotice(error instanceof Error ? error.message : 'Session expired. Please sign in again.');
+        setActiveTab('login');
+      } finally {
+        if (active) setAuthLoading(false);
+      }
+    };
+
+    void validateSession();
+
+    return () => {
+      active = false;
+      window.removeEventListener(AUTH_EXPIRED_EVENT, expireSession);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!authUser || !sessionExpiresAt) return;
+
+    const timer = setTimeout(() => {
+      clearAuthSession();
+      setAuthUser(null);
+      setSessionExpiresAt(null);
+      setAuthNotice('Your session expired. Please sign in again.');
+      setActiveTab('login');
+    }, Math.max(0, sessionExpiresAt - Date.now()));
+
+    return () => clearTimeout(timer);
+  }, [authUser, sessionExpiresAt]);
+
+  const handleLogin = (token: string, user: AuthUser, expiresAt: number) => {
+    saveAuthSession({ token, user, expiresAt });
+    setAuthUser(user);
+    setSessionExpiresAt(expiresAt);
+    setAuthNotice('');
+    setActiveTab(
+      user.role === 'admin' || user.role === 'teacher'
+        ? 'dashboard'
+        : 'studentPortal'
+    );
   };
 
-  const navigateTo = (tab: string, emailOrId?: string) => {
-    if (tab === 'dashboard' && !isLoggedIn) {
-      setIntendedTab(tab);
-      setActiveTab('login');
+  const handleStudentPasswordChanged = () => {
+    if (!authUser) return;
+    const updatedUser = { ...authUser, mustChangePassword: false };
+    const session = readAuthSession();
+    if (session) saveAuthSession({ ...session, user: updatedUser });
+    setAuthUser(updatedUser);
+    setActiveTab('studentPortal');
+  };
+
+  const handleLogout = () => {
+    clearAuthSession();
+    setAuthUser(null);
+    setSessionExpiresAt(null);
+    setAuthNotice('');
+    setActiveTab('home');
+    setMobileOpen(false);
+  };
+
+  const navigateTo = (tab: string, _emailOrId?: string) => {
+    if (tab === 'dashboard' || tab === 'studentPortal') {
+      if (!authUser) {
+        setActiveTab('login');
+      } else if (
+        tab === 'dashboard' &&
+        authUser.role !== 'admin' &&
+        authUser.role !== 'teacher'
+      ) {
+        setActiveTab(authUser.role === 'student' ? 'studentPortal' : 'home');
+      } else if (tab === 'studentPortal' && authUser.role !== 'student') {
+        setActiveTab(authUser.role === 'admin' ? 'dashboard' : 'home');
+      } else {
+        setActiveTab(tab);
+      }
     } else {
       setActiveTab(tab);
-      setIntendedTab(null);
     }
-    setTargetId(emailOrId);
     setMobileOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -42,10 +191,24 @@ export default function App() {
     { id: 'home', name: 'Home', icon: BookOpen },
     { id: 'courses', name: 'Explore Courses', icon: GraduationCap },
     { id: 'studentPortal', name: 'Student Portal', icon: Users },
-    { id: 'dashboard', name: 'Management DB', icon: LayoutDashboard },
+    {
+      id: 'dashboard',
+      name: authUser?.role === 'teacher' ? 'Teacher Dashboard' : 'Management DB',
+      icon: LayoutDashboard,
+    },
     { id: 'contact', name: 'Admissions Desk', icon: Send },
     { id: 'staffMember', name: 'Staff Member', icon: UserCog },
   ];
+
+  const visibleNavItems = navItems.filter((item) => {
+    if (authUser?.mustChangePassword) return false;
+    if (!authUser) return true;
+    if (item.id === 'dashboard') {
+      return authUser.role === 'admin' || authUser.role === 'teacher';
+    }
+    if (item.id === 'studentPortal') return authUser.role === 'student';
+    return true;
+  });
 
   return (
     <div className="min-h-screen bg-slate-50/50 flex flex-col justify-between text-slate-800">
@@ -70,7 +233,7 @@ export default function App() {
 
           {/* Desktop Links */}
           <nav className="hidden md:flex items-center ">
-            {navItems.map((item) => {
+            {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
@@ -88,6 +251,23 @@ export default function App() {
                 </button>
               );
             })}
+            {authUser ? (
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-1 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+              >
+                <LogOut className="h-4 w-4" />
+                Logout
+              </button>
+            ) : (
+              <button
+                onClick={() => navigateTo('login')}
+                className="flex items-center gap-1 px-4 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+              >
+                <LogIn className="h-4 w-4" />
+                Login
+              </button>
+            )}
           </nav>
 
           {/* Mobile Navigation Burger/X */}
@@ -102,7 +282,7 @@ export default function App() {
         {/* Mobile Navigation Options Menu */}
         {mobileOpen && (
           <div className="md:hidden bg-white border-b border-slate-200 p-4 space-y-1.5 shadow-xl animate-fadeIn">
-            {navItems.map((item) => {
+            {visibleNavItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
@@ -120,19 +300,57 @@ export default function App() {
                 </button>
               );
             })}
+            {authUser ? (
+              <button
+                onClick={handleLogout}
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-500 hover:bg-slate-50"
+              >
+                <LogOut className="h-5 w-5" />
+                Logout
+              </button>
+            ) : (
+              <button
+                onClick={() => navigateTo('login')}
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-500 hover:bg-slate-50"
+              >
+                <LogIn className="h-5 w-5" />
+                Login
+              </button>
+            )}
           </div>
         )}
       </header>
 
       {/* Main Container Contents */}
       <main className="flex-grow mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 w-full">
-        {activeTab === 'home' && <Home onNavigate={navigateTo} />}
-        {activeTab === 'courses' && <Courses onNavigate={navigateTo} />}
-        {activeTab === 'studentPortal' && <StudentPortal initialId={targetId} />}
-        {activeTab === 'dashboard' && isLoggedIn && <Dashboard />}
-        {activeTab === 'contact' && <Contact />}
-        {activeTab === 'staffMember' && <StaffMember />}
-        {activeTab === 'login' && <Login onLogin={handleLogin} />}
+        {authLoading ? (
+          <div className="py-16 text-center text-slate-500">Checking secure session...</div>
+        ) : (
+          authUser?.role === 'student' && authUser.mustChangePassword ? (
+            <ChangeStudentPassword
+              onComplete={handleStudentPasswordChanged}
+              onLogout={handleLogout}
+            />
+          ) : <>
+            {activeTab === 'home' && <Home onNavigate={navigateTo} />}
+            {activeTab === 'courses' && <Courses onNavigate={navigateTo} />}
+            {activeTab === 'studentPortal' && authUser?.role === 'student' && (
+              <StudentPortal onLogout={handleLogout} />
+            )}
+            {activeTab === 'dashboard' &&
+              authUser?.role === 'admin' && (
+                <Dashboard role="admin" />
+              )}
+            {activeTab === 'dashboard' && authUser?.role === 'teacher' && (
+                <TeacherDashboard />
+              )}
+            {activeTab === 'contact' && <Contact />}
+            {activeTab === 'staffMember' && <StaffMember />}
+            {activeTab === 'login' && (
+              <Login onLogin={handleLogin} notice={authNotice} />
+            )}
+          </>
+        )}
       </main>
 
       {/* Beautiful Branded Footer */}
@@ -169,7 +387,7 @@ export default function App() {
                   Explore Courses & Fees
                 </button>
               </li>
-              
+
               <li>
                 <button onClick={() => navigateTo('studentPortal')} className="hover:text-blue-400 transition-colors">
                   Student Learning Materials
