@@ -459,7 +459,7 @@ export default function App() {
       </main>
 
       {/* Public-site footer is hidden inside the full-screen admin workspace. */}
-      ```tsx
+    
 {!(activeTab === 'dashboard' && authUser?.role === 'admin') && (
   <footer className="relative mt-12 overflow-hidden bg-[#07172E] text-slate-300">
 
