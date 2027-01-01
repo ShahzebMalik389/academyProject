@@ -7,13 +7,18 @@ import {
   CreditCard,
   ExternalLink,
   FileText,
+  Home,
   LogOut,
+  Menu,
+  X,
   ShieldCheck,
   CalendarDays,
   CalendarClock,
   Clock3,
   MapPin,
   UserRound,
+  ClipboardCheck,
+  WalletCards,
 } from 'lucide-react';
 import type {
   ApiAssignment,
@@ -115,6 +120,8 @@ export default function StudentPortal({ onLogout }: StudentPortalProps) {
   const [submittingId, setSubmittingId] = useState('');
   const [submissionError, setSubmissionError] = useState('');
   const [submissionMessage, setSubmissionMessage] = useState('');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('student-overview');
 
   const loadMaterials = useCallback(async (isActive: () => boolean = () => true) => {
     if (isActive()) {
@@ -252,6 +259,34 @@ export default function StudentPortal({ onLogout }: StudentPortalProps) {
     const dayDifference = timetableDays.indexOf(left.day) - timetableDays.indexOf(right.day);
     return dayDifference || left.startTime.localeCompare(right.startTime);
   });
+  const outstandingBalance = fees.reduce((total, fee) => total + fee.remainingAmount, 0);
+  const pendingAssignments = assignments.filter(
+    (assignment) =>
+      !assignment.submissions.some(
+        (submission) =>
+          submission.student === student?._id && submission.status === 'graded'
+      )
+  ).length;
+  const sections = [
+    { id: 'student-overview', label: 'Overview', icon: Home },
+    { id: 'student-profile', label: 'My Profile', icon: Award },
+    { id: 'student-fees', label: 'Fees & Payments', icon: WalletCards },
+    { id: 'student-attendance', label: 'Attendance', icon: CalendarDays },
+    { id: 'student-timetable', label: 'Timetable', icon: CalendarClock },
+    { id: 'student-materials', label: 'Course Materials', icon: BookOpen },
+    { id: 'student-assignments', label: 'Assignments', icon: ClipboardCheck },
+  ];
+
+  const navigateToSection = (sectionId: string) => {
+    setActiveSection(sectionId);
+    setSidebarOpen(false);
+    document.getElementById(sectionId)?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth',
+      block: 'start',
+    });
+  };
 
   const submitAssignment = async (event: FormEvent<HTMLFormElement>, assignmentId: string) => {
     event.preventDefault();
@@ -294,75 +329,201 @@ export default function StudentPortal({ onLogout }: StudentPortalProps) {
 
   if (loading) {
     return (
-      <div className="py-16 text-center text-slate-500">Loading your secure student portal...</div>
+      <div className="fixed inset-0 z-[60] grid place-items-center bg-[#f3f5fa] p-5">
+        <div className="flex items-center gap-3 rounded-2xl border border-white bg-white px-6 py-5 text-sm font-semibold text-slate-600 shadow-xl">
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-100 border-t-indigo-700 motion-reduce:animate-none" />
+          Loading your secure student portal…
+        </div>
+      </div>
     );
   }
 
   if (profileError || !student) {
     return (
-      <div className="max-w-2xl mx-auto py-16">
-        <div className="bg-rose-50 border border-rose-200 text-rose-700 p-6 rounded-2xl">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 flex-shrink-0 mt-0.5" />
+      <div className="fixed inset-0 z-[60] grid place-items-center bg-[#f3f5fa] p-5">
+        <div className="w-full max-w-xl rounded-3xl border border-rose-100 bg-white p-7 shadow-2xl">
+          <div className="flex items-start gap-3 text-rose-700">
+            <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0" />
             <div>
               <h2 className="font-bold">Student profile unavailable</h2>
-              <p className="text-sm mt-1">
+              <p className="mt-1 text-sm">
                 {profileError || 'No active student record is linked to this account.'}
               </p>
             </div>
           </div>
+          <button type="button" onClick={onLogout} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#101d3c] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#263d72]">
+            <LogOut size={16} /> Sign out
+          </button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-10 py-4 animate-fadeIn">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-        <div>
-          <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-full uppercase tracking-wider">
-            MELCA Official Portal
-          </span>
-          <h1 className="text-3xl font-extrabold text-slate-800 tracking-tight mt-2">
-            Welcome Back, {student.name}
-          </h1>
-          <p className="text-slate-500 text-sm">Your profile, fees, assignments, and course resources.</p>
-        </div>
+    <div className="fixed inset-0 z-[60] flex overflow-hidden bg-[#f3f5fa] text-slate-800">
+      {sidebarOpen && (
         <button
-          onClick={onLogout}
-          className="flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs transition-all duration-200"
-        >
-          <LogOut className="h-4 w-4" /> Logout
-        </button>
-      </div>
+          type="button"
+          aria-label="Close student navigation"
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm lg:hidden"
+        />
+      )}
 
-      <nav
-        aria-label="Student portal sections"
-        className="flex flex-wrap gap-2 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm"
-      >
-        <a href="#student-profile" className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">
-          <Award className="h-4 w-4" /> Profile
-        </a>
-        <a href="#student-fees" className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">
-          <CreditCard className="h-4 w-4" /> Fees & Payments
-        </a>
-        <a href="#student-attendance" className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">
-          <CalendarDays className="h-4 w-4" /> Attendance
-        </a>
-        <a href="#student-timetable" className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">
-          <CalendarClock className="h-4 w-4" /> Timetable
-        </a>
-        <a href="#student-materials" className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">
-          <BookOpen className="h-4 w-4" /> Course Materials
-        </a>
-        <a href="#student-assignments" className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">
-          <FileText className="h-4 w-4" /> Assignments
-        </a>
-      </nav>
+      <aside className={`fixed inset-y-0 left-0 z-50 flex w-[min(19rem,88vw)] flex-col overflow-y-auto border-r border-white/10 bg-[#0b1730] text-white shadow-2xl transition-transform duration-300 motion-reduce:transition-none lg:static lg:w-72 lg:translate-x-0 ${
+        sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+      }`}>
+        <div className="border-b border-white/10 px-5 py-6">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="grid h-12 w-12 place-items-center rounded-2xl border border-amber-200/20 bg-gradient-to-br from-amber-200/20 to-blue-400/20 text-xl font-black text-amber-100 shadow-lg shadow-blue-950/30">
+                M
+              </div>
+              <div>
+                <p className="text-lg font-black tracking-[0.16em]">MELCA</p>
+                <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.22em] text-blue-200/70">Student Atelier</p>
+              </div>
+            </div>
+            <button type="button" onClick={() => setSidebarOpen(false)} aria-label="Close menu" className="rounded-xl p-2 text-slate-300 transition hover:bg-white/10 lg:hidden">
+              <X size={20} />
+            </button>
+          </div>
+        </div>
 
-      <div className="grid lg:grid-cols-3 gap-8">
+        <div className="border-b border-white/10 px-5 py-5">
+          <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.09] to-white/[0.025] p-4 shadow-inner shadow-white/[0.03]">
+            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-amber-200/80">Your learning space</p>
+            <p className="mt-2 truncate text-sm font-bold text-white">{student.name}</p>
+            <p className="mt-1 truncate text-xs text-blue-100/60">{student.course}</p>
+            <div className="mt-3 flex items-center gap-2 text-[10px] font-semibold text-emerald-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,0.8)]" />
+              Student account active
+            </div>
+          </div>
+        </div>
+
+        <nav aria-label="Student portal sections" className="flex-1 space-y-1 px-3 py-5">
+          <p className="px-3 pb-3 text-[9px] font-bold uppercase tracking-[0.22em] text-slate-500">My workspace</p>
+          {sections.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => navigateToSection(id)}
+              aria-current={activeSection === id ? 'page' : undefined}
+              className={`group flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left text-[13px] font-semibold transition-all duration-200 motion-reduce:transition-none ${
+                activeSection === id
+                  ? 'border-amber-200/20 bg-gradient-to-r from-blue-500/25 to-indigo-400/10 text-white shadow-lg shadow-blue-950/30'
+                  : 'border-transparent text-slate-300/75 hover:border-white/10 hover:bg-white/[0.06] hover:text-white'
+              }`}
+            >
+              <span className={`grid h-9 w-9 place-items-center rounded-xl transition-colors ${
+                activeSection === id
+                  ? 'bg-amber-100/10 text-amber-100'
+                  : 'bg-white/[0.04] text-blue-200/70 group-hover:bg-white/10 group-hover:text-white'
+              }`}>
+                <Icon size={17} />
+              </span>
+              <span className="flex-1">{label}</span>
+              {activeSection === id && <span className="h-1.5 w-1.5 rounded-full bg-amber-200 shadow-[0_0_10px_rgba(253,230,138,0.8)]" />}
+            </button>
+          ))}
+        </nav>
+
+        <div className="border-t border-white/10 p-4">
+          <div className="mb-3 rounded-xl border border-amber-100/10 bg-amber-100/[0.04] px-3 py-2.5">
+            <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-amber-100/70">Admission number</p>
+            <p className="mt-1 truncate text-xs font-semibold text-white/90">{student.admissionNumber}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onLogout}
+            className="flex w-full items-center gap-3 rounded-xl border border-rose-300/10 px-3 py-3 text-left text-sm font-semibold text-rose-200/90 transition hover:border-rose-300/20 hover:bg-rose-500/10 hover:text-white"
+          >
+            <LogOut size={17} />
+            Sign out
+          </button>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="z-10 flex min-h-16 shrink-0 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 shadow-sm backdrop-blur-xl sm:px-7">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open student navigation"
+              aria-expanded={sidebarOpen}
+              className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-700 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50 lg:hidden"
+            >
+              <Menu size={19} />
+            </button>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-slate-900">{sections.find((section) => section.id === activeSection)?.label || 'Student Portal'}</p>
+              <p className="hidden text-[11px] text-slate-500 sm:block">MELCA Academy <span className="mx-1 text-slate-300">/</span> Student workspace</p>
+            </div>
+          </div>
+          <div className="hidden items-center gap-3 sm:flex">
+            <div className="text-right">
+              <p className="max-w-48 truncate text-xs font-bold text-slate-800">{student.name}</p>
+              <p className="text-[10px] text-slate-500">{student.email || 'Student portal'}</p>
+            </div>
+            <div className="grid h-10 w-10 place-items-center rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-blue-100 font-bold text-indigo-800 shadow-sm">
+              {student.name.charAt(0).toUpperCase()}
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-5 sm:px-7 sm:py-7 lg:px-9">
+          <div className="mx-auto max-w-[1600px] space-y-7 pb-10">
+      <section id="student-overview" className="scroll-mt-6 space-y-5">
+        <div className="relative overflow-hidden rounded-[1.7rem] border border-white/10 bg-gradient-to-br from-[#101d3c] via-[#172b55] to-[#263d72] p-6 text-white shadow-[0_24px_70px_-35px_rgba(15,23,42,0.7)] sm:p-8">
+          <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border border-white/10 bg-blue-300/[0.06] blur-[1px]" />
+          <div className="pointer-events-none absolute -bottom-28 right-1/4 h-64 w-64 rounded-full bg-indigo-300/[0.08] blur-3xl" />
+          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full border border-amber-100/20 bg-white/[0.07] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.2em] text-amber-100">
+                <ShieldCheck size={13} /> Secure student portal
+              </span>
+              <h1 className="mt-4 text-2xl font-black tracking-tight sm:text-3xl">Welcome back, {student.name}</h1>
+              <p className="mt-2 max-w-xl text-sm text-blue-100/75">Your course progress, schedule and academy information, together in one place.</p>
+            </div>
+            <button type="button" onClick={() => navigateToSection('student-profile')} className="w-fit rounded-xl border border-white/15 bg-white/[0.08] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-white/[0.15]">
+              View my profile <span aria-hidden="true" className="ml-1 text-amber-200">→</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            { label: 'My course', value: student.course, detail: 'Current enrollment', icon: BookOpen, tone: 'from-indigo-500 to-blue-600', glow: 'shadow-blue-500/15' },
+            { label: 'Outstanding fees', value: feesLoading ? '—' : formatAmount(outstandingBalance), detail: feesLoading ? 'Loading fee records' : fees.length ? 'Remaining balance' : 'No fee record assigned', icon: CreditCard, tone: 'from-amber-500 to-orange-500', glow: 'shadow-amber-500/15' },
+            { label: 'Attendance', value: attendanceLoading ? '—' : attendanceReport ? `${attendanceReport.attendancePercentage}%` : '—', detail: 'Personal attendance rate', icon: CalendarDays, tone: 'from-emerald-500 to-teal-600', glow: 'shadow-emerald-500/15' },
+            { label: 'Assignments', value: assignmentsError ? '—' : pendingAssignments, detail: 'Tasks to review or submit', icon: ClipboardCheck, tone: 'from-violet-500 to-indigo-600', glow: 'shadow-violet-500/15' },
+          ].map(({ label, value, detail, icon: Icon, tone, glow }, index) => (
+            <article
+              key={label}
+              style={{ animationDelay: `${index * 70}ms` }}
+              className="group relative animate-[student-card-in_500ms_cubic-bezier(0.2,0.75,0.25,1)_both] rounded-2xl border border-white/80 bg-white p-5 shadow-[0_16px_45px_-30px_rgba(15,23,42,0.3)] transition duration-300 hover:-translate-y-1 hover:shadow-xl motion-reduce:animate-none motion-reduce:transition-none [transform:perspective(900px)_rotateX(0deg)_rotateY(0deg)] hover:[transform:perspective(900px)_rotateX(2deg)_rotateY(-2deg)]"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">{label}</p>
+                  <p className="mt-3 break-words text-xl font-extrabold tracking-tight text-slate-900">{value}</p>
+                  <p className="mt-1 text-[11px] text-slate-500">{detail}</p>
+                </div>
+                <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br ${tone} text-white shadow-lg ${glow} transition duration-300 group-hover:scale-110 group-hover:rotate-3`}>
+                  <Icon size={20} />
+                </span>
+              </div>
+              <div className={`pointer-events-none absolute inset-x-5 bottom-0 h-px bg-gradient-to-r ${tone} opacity-0 transition-opacity duration-300 group-hover:opacity-70`} />
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(280px,0.82fr)_minmax(0,1.8fr)]">
         <div className="space-y-6">
-          <section id="student-profile" className="scroll-mt-24 bg-gradient-to-br from-indigo-900 via-blue-900 to-slate-900 text-white rounded-3xl p-6 relative overflow-hidden shadow-2xl">
+          <section id="student-profile" className="scroll-mt-6 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#101d3c] via-[#172b55] to-[#263d72] p-6 text-white shadow-[0_24px_60px_-36px_rgba(15,23,42,0.75)] transition duration-300 hover:-translate-y-0.5 hover:shadow-2xl motion-reduce:transition-none">
             <div className="relative z-10 space-y-5">
               <div className="flex items-center gap-3">
                 <Award className="h-6 w-6 text-cyan-300" />
@@ -386,7 +547,7 @@ export default function StudentPortal({ onLogout }: StudentPortalProps) {
             </div>
           </section>
 
-          <section id="student-fees" className="scroll-mt-24 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-4">
+          <section id="student-fees" className="scroll-mt-6 rounded-3xl border border-slate-100 bg-white p-6 shadow-[0_16px_50px_-35px_rgba(15,23,42,0.35)] transition duration-300 hover:-translate-y-0.5 hover:shadow-xl motion-reduce:transition-none space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <ShieldCheck className="h-5 w-5 text-emerald-600" />
@@ -485,7 +646,7 @@ export default function StudentPortal({ onLogout }: StudentPortalProps) {
             )}
           </section>
 
-          <section id="student-attendance" className="scroll-mt-24 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-4">
+          <section id="student-attendance" className="scroll-mt-6 rounded-3xl border border-slate-100 bg-white p-6 shadow-[0_16px_50px_-35px_rgba(15,23,42,0.35)] transition duration-300 hover:-translate-y-0.5 hover:shadow-xl motion-reduce:transition-none space-y-4">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
                 <CalendarDays className="h-5 w-5" />
@@ -556,8 +717,8 @@ export default function StudentPortal({ onLogout }: StudentPortalProps) {
           </section>
         </div>
 
-        <div className="lg:col-span-2 space-y-6">
-          <section id="student-materials" className="scroll-mt-24 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-5">
+        <div className="min-w-0 space-y-6">
+          <section id="student-materials" className="scroll-mt-6 rounded-3xl border border-slate-100 bg-white p-6 shadow-[0_16px_50px_-35px_rgba(15,23,42,0.35)] transition duration-300 hover:-translate-y-0.5 hover:shadow-xl motion-reduce:transition-none space-y-5">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
                 <BookOpen className="h-5 w-5" />
@@ -607,7 +768,7 @@ export default function StudentPortal({ onLogout }: StudentPortalProps) {
             )}
           </section>
 
-          <section id="student-timetable" className="scroll-mt-24 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-5">
+          <section id="student-timetable" className="scroll-mt-6 rounded-3xl border border-slate-100 bg-white p-6 shadow-[0_16px_50px_-35px_rgba(15,23,42,0.35)] transition duration-300 hover:-translate-y-0.5 hover:shadow-xl motion-reduce:transition-none space-y-5">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
                 <CalendarClock className="h-5 w-5" />
@@ -665,7 +826,7 @@ export default function StudentPortal({ onLogout }: StudentPortalProps) {
             )}
           </section>
 
-          <section id="student-assignments" className="scroll-mt-24 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm space-y-6">
+          <section id="student-assignments" className="scroll-mt-6 rounded-3xl border border-slate-100 bg-white p-6 shadow-[0_16px_50px_-35px_rgba(15,23,42,0.35)] transition duration-300 hover:-translate-y-0.5 hover:shadow-xl motion-reduce:transition-none space-y-6">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center">
                 <FileText className="h-5 w-5" />
@@ -779,6 +940,9 @@ export default function StudentPortal({ onLogout }: StudentPortalProps) {
             {submissionMessage && <p role="status" className="text-sm text-emerald-700">{submissionMessage}</p>}
           </section>
         </div>
+      </div>
+          </div>
+        </main>
       </div>
     </div>
   );

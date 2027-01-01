@@ -19,7 +19,8 @@ import {
 import type { ApiAttendance, ApiStudent } from '../types';
 import { authFetch } from '../utils/auth';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '');
 type AttendanceStatus = ApiAttendance['status'];
 type MarkingStatus = Exclude<AttendanceStatus, 'leave'> | '';
 

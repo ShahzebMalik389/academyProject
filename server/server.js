@@ -1,6 +1,9 @@
 const express = require("express");
 const cors = require("cors");
-const { connectToDatabase } = require("./services/database");
+const {
+  connectToDatabase,
+  getSafeConnectionErrorDetails,
+} = require("./services/database");
 const authRoutes = require("./routes/authRoutes");
 const studentRoutes = require("./routes/studentRoutes");
 const teacherRoutes = require("./routes/teacherRoutes");
@@ -106,8 +109,7 @@ app.use(async (req, res, next) => {
   } catch (error) {
     console.error(
       "MongoDB request connection failed:",
-      error.name || "Error",
-      error.code || "no code"
+      getSafeConnectionErrorDetails(error)
     );
     res.status(503).json({
       success: false,

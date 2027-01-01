@@ -15,6 +15,9 @@ import {
   Save,
   Users,
   X,
+  LogOut,
+  Menu,
+  X as CloseIcon,
 } from 'lucide-react';
 import Attendance from './Attendance';
 import Timetable from './Timetable';
@@ -111,8 +114,11 @@ const isHttpUrl = (value: string) => {
     return false;
   }
 };
+interface TeacherDashboardProps {
+  onLogout?: () => void;
+}
 
-export default function TeacherDashboard() {
+export default function TeacherDashboard({ onLogout }: TeacherDashboardProps) {
   const [teacher, setTeacher] = useState<ApiTeacher | null>(null);
   const [courses, setCourses] = useState<string[]>([]);
   const [courseDetails, setCourseDetails] = useState<ApiTeacherCourse[]>([]);
@@ -135,6 +141,7 @@ export default function TeacherDashboard() {
   const [success, setSuccess] = useState('');
   const [materialsError, setMaterialsError] = useState('');
   const [materialsSuccess, setMaterialsSuccess] = useState('');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
@@ -362,44 +369,94 @@ export default function TeacherDashboard() {
   ];
 
   return (
-    <div className="space-y-6 pb-8">
-      <header className="rounded-3xl bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-900 p-6 text-white shadow-lg sm:p-8">
-        <p className="text-xs font-bold tracking-[0.18em] text-blue-200">MELCA ACADEMY · TEACHER PORTAL</p>
-        <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              {teacher ? `Welcome, ${teacher.name}` : 'Teacher Dashboard'}
-            </h1>
-            <p className="mt-2 text-sm text-blue-100/80">
-              {teacher?.employeeId ? `Employee ID: ${teacher.employeeId}` : 'Your classes, attendance, and assignments.'}
-            </p>
-          </div>
-          {teacher && <p className="text-sm text-blue-100">{teacher.email}</p>}
-        </div>
-      </header>
-
-      {success && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{success}</div>}
-      {error && (
-        <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-          <span className="inline-flex items-center gap-2"><AlertCircle size={16} />{error}</span>
-          <button type="button" onClick={() => void loadDashboard()} className="font-semibold underline">Retry</button>
-        </div>
+    <div className="fixed inset-0 z-50 flex overflow-hidden bg-slate-100 text-slate-800">
+      {sidebarOpen && (
+        <button
+          type="button"
+          aria-label="Close sidebar"
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-40 bg-slate-950/50 lg:hidden"
+        />
       )}
 
-      <nav aria-label="Teacher dashboard sections" className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-        {tabs.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setActiveTab(id)}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-              activeTab === id ? 'bg-blue-700 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-            }`}
-          >
-            <Icon size={16} />{label}
+      <aside className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-slate-950 text-white transition-transform duration-300 lg:static lg:translate-x-0 ${
+        sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+      }`}>
+        <div className="flex h-20 items-center justify-between border-b border-white/10 px-6">
+          <div>
+            <p className="text-xl font-black tracking-wide">MELCA</p>
+            <p className="text-[10px] font-semibold tracking-[0.25em] text-blue-300">ACADEMY PORTAL</p>
+          </div>
+          <button type="button" onClick={() => setSidebarOpen(false)} className="rounded-lg p-2 text-slate-300 hover:bg-white/10 lg:hidden" aria-label="Close menu">
+            <CloseIcon size={20} />
           </button>
-        ))}
-      </nav>
+        </div>
+
+        <div className="border-b border-white/10 px-5 py-5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 font-bold text-white">
+              {teacher?.name?.charAt(0)?.toUpperCase() || 'T'}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold">{teacher?.name || 'Teacher Account'}</p>
+              <p className="text-xs text-slate-400">Teacher</p>
+            </div>
+          </div>
+        </div>
+
+        <nav aria-label="Teacher dashboard sections" className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
+          <p className="px-3 pb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Workspace</p>
+          {tabs.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                setActiveTab(id);
+                setSidebarOpen(false);
+              }}
+              className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${
+                activeTab === id
+                  ? 'bg-blue-600 text-white shadow-lg shadow-blue-950/30'
+                  : 'text-slate-300 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              <Icon size={18} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="border-t border-white/10 p-4">
+          <button
+            type="button"
+            onClick={onLogout}
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-slate-300 transition hover:bg-rose-500/10 hover:text-rose-300"
+          >
+            <LogOut size={18} />
+            Logout
+          </button>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 shadow-sm sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <button type="button" onClick={() => setSidebarOpen(true)} className="rounded-xl border border-slate-200 p-2 text-slate-700 hover:bg-slate-50 lg:hidden" aria-label="Open menu">
+              <Menu size={20} />
+            </button>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-slate-900">{tabs.find((tab) => tab.id === activeTab)?.label || 'Teacher Dashboard'}</p>
+              <p className="hidden text-xs text-slate-500 sm:block">MELCA Academy · Teacher Workspace</p>
+            </div>
+          </div>
+          <div className="hidden text-right sm:block">
+            <p className="text-sm font-semibold text-slate-800">{teacher?.name || 'Teacher'}</p>
+            <p className="text-xs text-slate-500">{teacher?.employeeId || 'Teacher Portal'}</p>
+          </div>
+        </div>
+
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+          <div className="mx-auto max-w-[1600px] space-y-6 pb-8">
 
       {activeTab === 'overview' && (
         <>
@@ -763,6 +820,9 @@ export default function TeacherDashboard() {
           {!courses.length && !loading && <p className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800"><Clock3 size={16} />No courses are currently linked to this teacher account.</p>}
         </section>
       )}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

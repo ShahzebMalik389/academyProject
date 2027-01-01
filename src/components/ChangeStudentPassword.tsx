@@ -3,7 +3,8 @@ import type { FormEvent } from 'react';
 import { KeyRound, LogOut, ShieldCheck } from 'lucide-react';
 import { authFetch } from '../utils/auth';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '');
 
 interface ChangeStudentPasswordProps {
   onComplete: () => void;

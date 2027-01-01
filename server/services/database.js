@@ -7,6 +7,17 @@ const cache =
     promise: null,
   });
 
+const getSafeConnectionErrorDetails = (error) => {
+  const details = {};
+  for (const field of ["name", "code", "syscall", "address", "port"]) {
+    const value = error?.[field];
+    if (typeof value === "string" || typeof value === "number") {
+      details[field] = value;
+    }
+  }
+  return details;
+};
+
 const connectToDatabase = async () => {
   const mongoUri = process.env.MONGO_URI?.trim();
   if (!mongoUri) {
@@ -33,4 +44,4 @@ const connectToDatabase = async () => {
   return cache.promise;
 };
 
-module.exports = { connectToDatabase };
+module.exports = { connectToDatabase, getSafeConnectionErrorDetails };

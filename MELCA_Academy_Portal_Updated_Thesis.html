@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MELCA Academy Digital Portal - Updated FYP Thesis</title>
+  <style>
+    @page { size: A4; margin: 20mm 19mm 20mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: #202b3c;
+      font: 10.5pt/1.55 "Aptos", "Segoe UI", Arial, sans-serif;
+    }
+    h1, h2, h3 { color: #12355b; line-height: 1.2; }
+    h1 { font-size: 24pt; margin: 0 0 14pt; }
+    h2 { font-size: 17pt; margin: 0 0 14pt; }
+    h3 { font-size: 12pt; margin: 17pt 0 6pt; }
+    p { margin: 0 0 9pt; }
+    ul, ol { margin: 5pt 0 11pt; padding-left: 22pt; }
+    li { margin: 0 0 4pt; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8pt 0 14pt;
+      font-size: 9.5pt;
+      break-inside: auto;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 6pt 7pt;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #eaf1f8; color: #12355b; }
+    tr { break-inside: avoid; }
+    .cover {
+      min-height: 245mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      break-after: page;
+    }
+    .cover .eyebrow {
+      color: #1c6b8f;
+      font-size: 12pt;
+      font-weight: 700;
+      letter-spacing: 2pt;
+      text-transform: uppercase;
+    }
+    .cover h1 { font-size: 29pt; margin: 20pt 0 10pt; }
+    .cover .subtitle { color: #47627e; font-size: 16pt; margin-bottom: 36pt; }
+    .cover .identity { margin-top: 20pt; font-size: 12pt; }
+    .cover .submission { margin-top: 40pt; color: #52657a; }
+    .front-page { break-after: page; }
+    .chapter { break-before: page; }
+    .chapter h2 { border-bottom: 2px solid #1c6b8f; padding-bottom: 8pt; }
+    .contents li { margin-bottom: 7pt; }
+    .callout {
+      border-left: 4px solid #1c6b8f;
+      background: #f0f6fa;
+      padding: 10pt 12pt;
+      margin: 10pt 0 14pt;
+    }
+    .architecture {
+      padding: 12pt;
+      margin: 12pt 0;
+      background: #f3f6fa;
+      border: 1px solid #cbd5e1;
+      text-align: center;
+      font-family: Consolas, "Courier New", monospace;
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+    .small { color: #52657a; font-size: 9pt; }
+    a { color: #155e85; text-decoration: none; }
+    @media screen {
+      body { max-width: 850px; margin: 32px auto; padding: 0 28px; }
+      .cover { min-height: 900px; }
+      .chapter, .front-page { margin-top: 50px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div class="eyebrow">MELCA Academy</div>
+    <h1>MELCA Academy Digital Portal</h1>
+    <div class="subtitle">A Secure Academy Management, Course Enrollment and Student Learning System</div>
+    <p><strong>Final Year Project Thesis</strong></p>
+    <div class="identity">
+      <p>Shah Zeb (Roll No. 221177-B)</p>
+      <p>BS Software Engineering</p>
+      <p>Department of Software Engineering<br>Islamia College Peshawar</p>
+    </div>
+    <p class="submission">
+      Project Supervisor: [Supervisor Name]<br>
+      Academic Session: [Session]
+    </p>
+    <p class="submission">Submitted in partial fulfillment of the requirements for the degree of BS Software Engineering.</p>
+    <p class="small">Updated thesis edition · 29 December 2026</p>
+  </section>
+
+  <section class="front-page">
+    <h2>Declaration</h2>
+    <p>I declare that this thesis describes my final year project work and that it has not been submitted for any other degree. All external sources used in this thesis are acknowledged.</p>
+    <p>Signature: ____________________ &nbsp;&nbsp; Date: ____________________</p>
+    <h2 style="margin-top: 32pt">Approval Certificate</h2>
+    <p>This is to certify that the project titled “MELCA Academy Digital Portal” by Shah Zeb (221177-B) is approved for submission.</p>
+    <p>Supervisor: ____________________</p>
+    <p>Head of Department: ____________________</p>
+    <p>External Examiner: ____________________</p>
+    <h2 style="margin-top: 32pt">Acknowledgement</h2>
+    <p>I thank Allah Almighty for the strength to complete this work. I am grateful to my supervisor, the faculty of the Department of Software Engineering, my family and friends for their guidance and support.</p>
+  </section>
+
+  <section class="front-page">
+    <h2>Abstract</h2>
+    <p>The MELCA Academy Digital Portal is a full-stack web application for the Muslim English Language &amp; Computer Academy. It brings public course information and admission applications together with authenticated administration, teacher and student workflows. The frontend is built with React, TypeScript, Vite and Tailwind CSS. An Express REST API provides server-side validation and role-based access, while Mongoose connects application records to MongoDB. Implemented modules include admission review and enrollment, student and teacher accounts, fees and payment records, attendance, timetables, assignments and course materials. Newly enrolled students can receive temporary login credentials through a configured email workflow and must change the temporary password at first login. The system records payments but does not process transactions through an online payment gateway; learning resources and assignment submissions use URLs rather than a configured binary file-storage service. A frontend production build and five backend automated tests passed during preparation of this edition. Live database, email-provider and production deployment behavior depends on external configuration and is not claimed as verified.</p>
+    <p><strong>Keywords:</strong> academy management, React, TypeScript, Express, MongoDB, JWT, role-based access, student portal.</p>
+    <h2 style="margin-top: 30pt">Contents</h2>
+    <ol class="contents">
+      <li>Introduction</li>
+      <li>Literature Review</li>
+      <li>Requirements Analysis</li>
+      <li>System Design</li>
+      <li>Implementation</li>
+      <li>Testing and Evaluation</li>
+      <li>Conclusion and Future Work</li>
+      <li>References</li>
+    </ol>
+  </section>
+
+  <section class="chapter">
+    <h2>Chapter 1: Introduction</h2>
+    <h3>1.1 Background</h3>
+    <p>Educational academies need accessible ways to present courses and guide prospective students, as well as dependable tools for managing enrolled students and daily academic work. MELCA Academy’s portal combines a public-facing website with authenticated workflows for administrators, teachers and students. The browser-based interface is responsive and communicates with a separate backend API for protected and persistent operations.</p>
+    <h3>1.2 Problem Statement</h3>
+    <p>When admissions, student records, fees, attendance and course information are handled through disconnected or manual processes, staff spend time reconciling records and students may need to visit the academy for routine information. A single portal can organize these workflows, while access controls help keep private student and staff information limited to authorized users.</p>
+    <h3>1.3 Objectives</h3>
+    <ol>
+      <li>Provide a responsive public website with academy, staff and course information.</li>
+      <li>Accept admission applications and provide an administrative review and enrollment workflow.</li>
+      <li>Provide secure, role-aware access for administrators, teachers and students.</li>
+      <li>Support student, teacher, fee, attendance and timetable records.</li>
+      <li>Support teacher-managed assignments and course learning materials.</li>
+      <li>Use a backend API and database integration as a foundation for persistent academy workflows.</li>
+    </ol>
+    <h3>1.4 Scope and Limitations</h3>
+    <p>The implemented scope includes a React/TypeScript frontend, Express API, Mongoose models and MongoDB connection configuration, JWT authentication, role checks and the application modules described in this thesis. Production use requires valid environment configuration and compatible external services. The public course catalog is currently frontend data rather than a database-backed Course model. Fee records represent manually recorded payments, not payment-gateway transactions. Assignments and course materials refer to URLs; a cloud binary file-upload and storage service is not configured.</p>
+    <h3>1.5 Significance</h3>
+    <p>The portal brings public information and core academy workflows into one application. It gives students access to their own academic and financial information, gives teachers a course-oriented workspace and gives administrators a central interface for routine records.</p>
+  </section>
+
+  <section class="chapter">
+    <h2>Chapter 2: Literature Review</h2>
+    <h3>2.1 Learning and Academy Management Systems</h3>
+    <p>Learning management systems commonly emphasize course content and class activity, while student or academy management systems focus on admissions, identity, records and fees. A small academy benefits from a system that combines the relevant workflows without requiring users to navigate separate services for routine tasks.</p>
+    <h3>2.2 Single-Page Applications and APIs</h3>
+    <p>React supports component-based interfaces that update in response to application state. In this project, the frontend communicates with an Express REST API so that authentication, authorization, validation and data operations are handled outside the presentation layer. This separation also allows the frontend and backend to be deployed independently.</p>
+    <h3>2.3 Responsive Design and Usability</h3>
+    <p>Responsive layouts adapt content to mobile, tablet and desktop viewports. Clear navigation, visible system feedback, consistent interaction patterns and prevention of invalid actions are important usability principles. Accessibility guidance such as WCAG provides a basis for improving keyboard use, contrast and semantic structure.</p>
+    <h3>2.4 Gap Addressed</h3>
+    <p>The portal addresses the need for a lightweight academy-specific platform that connects public course and admission information with role-restricted administrative and academic workflows. Its separation of frontend, API and database responsibilities provides a practical foundation for further development.</p>
+  </section>
+
+  <section class="chapter">
+    <h2>Chapter 3: Requirements Analysis</h2>
+    <h3>3.1 User Groups</h3>
+    <table>
+      <thead><tr><th>Actor</th><th>Primary access</th></tr></thead>
+      <tbody>
+        <tr><td>Public visitor</td><td>Browse public pages and courses; submit an admission application.</td></tr>
+        <tr><td>Administrator</td><td>Manage admissions, students, teachers, fees, attendance and timetables.</td></tr>
+        <tr><td>Teacher</td><td>Use the teacher dashboard for assigned courses, attendance, timetable, assignments and course materials.</td></tr>
+        <tr><td>Student</td><td>View their own profile, course, fee, attendance, timetable, assignments and learning materials.</td></tr>
+        <tr><td>Accountant</td><td>A role is represented in the backend authorization model; the available interface and route permissions depend on configured access.</td></tr>
+      </tbody>
+    </table>
+    <h3>3.2 Functional Requirements</h3>
+    <table>
+      <thead><tr><th>ID</th><th>Requirement</th></tr></thead>
+      <tbody>
+        <tr><td>FR1</td><td>The public site shall present academy information, navigation, contact information and staff profiles.</td></tr>
+        <tr><td>FR2</td><td>Visitors shall browse and search the course catalog and view course details, syllabus, duration and fee.</td></tr>
+        <tr><td>FR3</td><td>Visitors shall submit an admission application through a public form.</td></tr>
+        <tr><td>FR4</td><td>Administrators shall review, filter and update admission applications and enroll approved applicants.</td></tr>
+        <tr><td>FR5</td><td>The enrollment workflow shall create student and user records and support delivery of temporary credentials by configured email.</td></tr>
+        <tr><td>FR6</td><td>Users shall authenticate, and protected operations shall be restricted by role and record ownership.</td></tr>
+        <tr><td>FR7</td><td>Administrators shall manage student and teacher records and related accounts.</td></tr>
+        <tr><td>FR8</td><td>Authorized staff shall manage fee records and record payments; students shall view their own fee summary.</td></tr>
+        <tr><td>FR9</td><td>Authorized staff shall record attendance; students shall view their own attendance history and summary.</td></tr>
+        <tr><td>FR10</td><td>Administrators shall manage timetable entries; teachers and students shall view relevant schedules.</td></tr>
+        <tr><td>FR11</td><td>Teachers shall manage assignments for permitted courses; students shall view assignments and submit a submission URL.</td></tr>
+        <tr><td>FR12</td><td>Teachers shall manage course-material metadata and resource URLs; students shall access materials for their courses.</td></tr>
+      </tbody>
+    </table>
+    <h3>3.3 Non-Functional Requirements</h3>
+    <ul>
+      <li><strong>Security:</strong> validate JWTs and enforce role and ownership checks on protected API operations.</li>
+      <li><strong>Usability:</strong> provide clear, consistent navigation and feedback for common workflows.</li>
+      <li><strong>Responsiveness:</strong> support common mobile, tablet and desktop viewports.</li>
+      <li><strong>Maintainability:</strong> organize the application into reusable frontend components, backend routes, services and data models.</li>
+      <li><strong>Performance:</strong> reuse database connections in warm serverless instances and avoid unnecessary per-request connection creation.</li>
+      <li><strong>Compatibility:</strong> use current browser-supported web technologies.</li>
+    </ul>
+    <h3>3.4 Feasibility</h3>
+    <p>The project uses widely adopted web technologies and separates frontend, API and database concerns. Production feasibility depends on configuring a transaction-capable MongoDB deployment for enrollment workflows, email credentials for outbound mail and the correct frontend/API origins.</p>
+  </section>
+
+  <section class="chapter">
+    <h2>Chapter 4: System Design</h2>
+    <h3>4.1 Development Methodology</h3>
+    <p>An iterative development approach was used: establish requirements, implement modules, connect the interface to API workflows, test key behavior and refine the application. This enabled the original public-facing portal scope to expand into authenticated student, teacher and administrator workflows.</p>
+    <h3>4.2 Architecture</h3>
+    <div class="architecture">Public visitor / Administrator / Teacher / Student
+                         |
+                         v
+             React + TypeScript frontend
+                Vite / Tailwind CSS
+                         |  REST API
+                         v
+                Express backend
+            JWT authentication / role checks
+                         |
+                         v
+             Mongoose / MongoDB database
+
+Enrollment workflow -- configured Nodemailer/Gmail SMTP</div>
+    <p>The frontend obtains its API origin from <code>VITE_API_URL</code>. The backend exposes Express route groups and middleware for authentication and authorization. Mongoose models represent application records. An optional configured email workflow sends temporary student credentials after enrollment. The repository supports local backend execution and a serverless-compatible Express handler; live deployment requires provider-side configuration.</p>
+    <h3>4.3 Use Cases</h3>
+    <table>
+      <thead><tr><th>Actor</th><th>Use cases</th></tr></thead>
+      <tbody>
+        <tr><td>Visitor</td><td>Browse academy pages, view courses and staff, submit an admission application.</td></tr>
+        <tr><td>Administrator</td><td>Review admissions; manage students, teachers, fee records, attendance and timetables.</td></tr>
+        <tr><td>Teacher</td><td>Access assigned course workflows, attendance and timetable; manage assignments and materials.</td></tr>
+        <tr><td>Student</td><td>View personal academic and fee information; access timetable, attendance, assignments and course materials.</td></tr>
+      </tbody>
+    </table>
+    <h3>4.4 Data Design</h3>
+    <table>
+      <thead><tr><th>Entity</th><th>Representative data</th></tr></thead>
+      <tbody>
+        <tr><td>User</td><td>Login email, password hash, role, active state and password-change flag.</td></tr>
+        <tr><td>Admission</td><td>Applicant details, status, enrolled student reference and credential-email status.</td></tr>
+        <tr><td>Student</td><td>Admission number, contact details, course, admission date and status.</td></tr>
+        <tr><td>Teacher</td><td>Employee ID, user relationship, subject, qualification and assigned course.</td></tr>
+        <tr><td>Fee</td><td>Total fee, payments, due date, remaining amount and payment status.</td></tr>
+        <tr><td>Attendance</td><td>Student, date, attendance status and remarks.</td></tr>
+        <tr><td>Timetable</td><td>Course, subject, teacher, day, time and room.</td></tr>
+        <tr><td>Assignment</td><td>Teacher, course, instructions, due date and student submissions.</td></tr>
+        <tr><td>CourseMaterial</td><td>Course resource title, description, type, URL and creator.</td></tr>
+      </tbody>
+    </table>
+    <p class="small">The current implementation does not define a separate database Course model. Course catalog data and course references are represented through existing frontend data and course fields in related records.</p>
+    <h3>4.5 Security Design</h3>
+    <p>Protected requests are authenticated with JWTs. Backend middleware and route-level checks restrict operations by role, while student and teacher workflows use authenticated identity and permitted record or course scope. Passwords are hashed rather than stored as plain text. Enrollment can require database transaction support to keep student and account creation consistent. Secrets and service credentials are supplied through environment variables, not embedded in this thesis.</p>
+  </section>
+
+  <section class="chapter">
+    <h2>Chapter 5: Implementation</h2>
+    <h3>5.1 Tools and Technologies</h3>
+    <table>
+      <thead><tr><th>Technology</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>React 19 and TypeScript</td><td>Component-based frontend and typed application data.</td></tr>
+        <tr><td>Vite 7</td><td>Frontend development server and production build.</td></tr>
+        <tr><td>Tailwind CSS 4</td><td>Responsive interface styling.</td></tr>
+        <tr><td>Node.js and Express 5</td><td>Backend runtime, REST routes and middleware.</td></tr>
+        <tr><td>Mongoose and MongoDB</td><td>Data schemas, validation and database access.</td></tr>
+        <tr><td>JWT and bcryptjs</td><td>Token-based authentication and password hashing.</td></tr>
+        <tr><td>Nodemailer</td><td>Configured SMTP email for enrollment credentials.</td></tr>
+        <tr><td>Lucide React / React Icons</td><td>Interface icons.</td></tr>
+      </tbody>
+    </table>
+    <h3>5.2 Implemented Modules</h3>
+    <ul>
+      <li><strong>Public site and course catalog:</strong> academy landing page, course categories, search and course details from frontend course data.</li>
+      <li><strong>Admissions:</strong> public application submission and administrator review, filtering and status updates.</li>
+      <li><strong>Enrollment and account onboarding:</strong> approved applications can create student and user records, generate admission identifiers and initiate configured credential email; temporary credentials require a first-login password change.</li>
+      <li><strong>Administration:</strong> protected dashboard and student, teacher, admission, fee, attendance and timetable management interfaces.</li>
+      <li><strong>Teacher dashboard:</strong> course-scoped views for timetable, attendance, assignments and course materials.</li>
+      <li><strong>Student portal:</strong> authenticated access to the student's own profile, course, fee, attendance, timetable, assignments and course materials.</li>
+      <li><strong>Assignments and materials:</strong> URL-based submissions and resource links, with teacher management scoped to assigned course workflows.</li>
+      <li><strong>Staff and contact pages:</strong> public staff profiles and academy contact/admission guidance.</li>
+    </ul>
+    <h3>5.3 Backend API Groups</h3>
+    <table>
+      <thead><tr><th>Route group</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>/api/auth</code></td><td>Login, current-user validation and password workflow.</td></tr>
+        <tr><td><code>/api/admissions</code></td><td>Public application submission and administrator application management.</td></tr>
+        <tr><td><code>/api/students</code>, <code>/api/teachers</code></td><td>Student and teacher management and authenticated profile workflows.</td></tr>
+        <tr><td><code>/api/fees</code></td><td>Fee records, student lookup and payment history.</td></tr>
+        <tr><td><code>/api/attendance</code>, <code>/api/timetable</code></td><td>Attendance and schedule management and authorized views.</td></tr>
+        <tr><td><code>/api/assignments</code>, <code>/api/course-materials</code></td><td>Course assignments, submissions and learning resource metadata.</td></tr>
+      </tbody>
+    </table>
+    <h3>5.4 State and Data Handling</h3>
+    <p>Frontend state manages navigation, authenticated session information and form interaction. Backend routes perform protected operations and persist records through Mongoose. Database connection reuse is configured for warm serverless instances. Public course catalog information remains frontend-managed, and externally hosted resources are addressed by URL.</p>
+  </section>
+
+  <section class="chapter">
+    <h2>Chapter 6: Testing and Evaluation</h2>
+    <h3>6.1 Verification Performed</h3>
+    <p>The following automated checks were run while preparing this thesis edition:</p>
+    <table>
+      <thead><tr><th>Check</th><th>Result</th><th>Outcome</th></tr></thead>
+      <tbody>
+        <tr><td>Frontend production build (<code>npm run build</code>)</td><td>Passed</td><td>Vite generated the production output successfully.</td></tr>
+        <tr><td>Backend automated suite (<code>npm --prefix server test</code>)</td><td>Passed</td><td>5 tests passed; 0 failed.</td></tr>
+      </tbody>
+    </table>
+    <p>The backend tests cover forced password changes before protected API use, serverless-compatible JSON handling and credential-email success/failure/configuration behavior.</p>
+    <h3>6.2 Functional Test Plan</h3>
+    <table>
+      <thead><tr><th>ID</th><th>Test case</th><th>Expected result</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>TC1</td><td>Submit an admission application with valid details.</td><td>Application is accepted and available for administrator review.</td><td>Manual / deployment-dependent</td></tr>
+        <tr><td>TC2</td><td>Approve an eligible application.</td><td>Student and user enrollment records are created without duplicate identifiers.</td><td>Manual / database-dependent</td></tr>
+        <tr><td>TC3</td><td>Log in with a temporary student password.</td><td>Student must change the temporary password before protected portal access.</td><td>Automated policy test passed; full UI flow requires manual test</td></tr>
+        <tr><td>TC4</td><td>Access a protected route with a different role or user identity.</td><td>Unauthorized access is rejected by backend checks.</td><td>Manual integration test</td></tr>
+        <tr><td>TC5</td><td>Record a fee payment and view the student's own summary.</td><td>Payment history and remaining balance are updated and scoped to the student.</td><td>Manual / database-dependent</td></tr>
+        <tr><td>TC6</td><td>Teacher manages an assignment or material for an assigned course.</td><td>Permitted course workflow is available; unrelated course access is denied.</td><td>Manual integration test</td></tr>
+        <tr><td>TC7</td><td>Configure and deliver enrollment credentials by email.</td><td>Successful delivery is reported; provider failure is surfaced for follow-up.</td><td>Email behavior tests passed; live Gmail delivery not verified</td></tr>
+        <tr><td>TC8</td><td>Use the portal on a mobile viewport.</td><td>Navigation and page content fit without horizontal overlap.</td><td>Manual responsive test</td></tr>
+      </tbody>
+    </table>
+    <h3>6.3 Evaluation and Limitations</h3>
+    <p>Automated results verify buildability and selected backend behaviors; they do not establish end-to-end correctness for every workflow. A live MongoDB Atlas connection, real Gmail delivery, browser-by-browser testing, responsive-device testing and production deployment were not performed as part of this thesis update. These checks should be completed in the target environment before production use.</p>
+  </section>
+
+  <section class="chapter">
+    <h2>Chapter 7: Conclusion and Future Work</h2>
+    <h3>7.1 Conclusion</h3>
+    <p>The MELCA Academy Digital Portal has evolved from a frontend-only concept into a full-stack academy workflow application. It combines public course and admission information with protected administration, teacher and student modules. Its API and data models support enrollment, accounts, fee records, attendance, timetables, assignments and course materials. A frontend production build and the current backend automated test suite passed during this edition's preparation. The system's live-service behavior remains dependent on correct deployment and provider configuration.</p>
+    <h3>7.2 Current Limitations</h3>
+    <ul>
+      <li>The public course catalog is not backed by a dedicated Course database model.</li>
+      <li>Fee payments are recorded administratively; no online payment gateway is integrated.</li>
+      <li>Assignments and learning materials use resource URLs; no binary upload/storage service is configured.</li>
+      <li>Live database, email delivery and production deployment require environment and provider configuration and were not verified here.</li>
+      <li>The accountant role exists in backend role definitions; its user-interface access should be confirmed against the deployment's route and permission configuration.</li>
+    </ul>
+    <h3>7.3 Future Work</h3>
+    <ul>
+      <li>Add dedicated Course, batch and enrollment entities and database-backed course administration.</li>
+      <li>Integrate secure cloud file storage, upload validation and malware scanning.</li>
+      <li>Integrate an online payment provider with reconciliation and auditable receipts.</li>
+      <li>Add exams, results, certificates and analytics reports.</li>
+      <li>Expand automated API/integration coverage and production health monitoring.</li>
+      <li>Add detailed audit logs, configurable permissions and accessibility improvements.</li>
+    </ul>
+    <p>These items are future enhancements and are not represented as implemented features.</p>
+  </section>
+
+  <section class="chapter">
+    <h2>References</h2>
+    <ol>
+      <li>React Documentation. <a href="https://react.dev">https://react.dev</a></li>
+      <li>Vite Documentation. <a href="https://vite.dev">https://vite.dev</a></li>
+      <li>Tailwind CSS Documentation. <a href="https://tailwindcss.com/docs">https://tailwindcss.com/docs</a></li>
+      <li>MDN Web Docs. <a href="https://developer.mozilla.org">https://developer.mozilla.org</a></li>
+      <li>Express Documentation. <a href="https://expressjs.com">https://expressjs.com</a></li>
+      <li>Mongoose Documentation. <a href="https://mongoosejs.com/docs">https://mongoosejs.com/docs</a></li>
+      <li>MongoDB Documentation. <a href="https://www.mongodb.com/docs">https://www.mongodb.com/docs</a></li>
+      <li>Sommerville, I. (2016). <em>Software Engineering</em>, 10th edition. Pearson.</li>
+      <li>Pressman, R. S., and Maxim, B. R. (2020). <em>Software Engineering: A Practitioner's Approach</em>, 9th edition. McGraw-Hill.</li>
+      <li>Nielsen, J. (1994). “10 Usability Heuristics for User Interface Design.” Nielsen Norman Group.</li>
+      <li>W3C (2018). <em>Web Content Accessibility Guidelines (WCAG) 2.1</em>.</li>
+    </ol>
+    <p class="small">Project-specific implementation details in this thesis are based on the MELCA Academy Portal repository and its project proposal. External service availability and deployment configuration should be verified independently.</p>
+  </section>
+</body>
+</html>

@@ -5,16 +5,17 @@ import { coursesData } from '../data/courses';
 import type { Student, ApiStudent, ApiFee } from '../types';
 import { GrMoney } from 'react-icons/gr';
 import {
-  Users, CreditCard, Plus, Edit3, X, Download,
+  Users, CreditCard, Plus, Edit3, X, Download, LayoutDashboard,
   ShieldCheck, CheckCircle, Search, Filter, CalendarDays, CalendarClock,
-  KeyRound, Copy, Eye, Power, GraduationCap, FileText
+  KeyRound, Copy, Eye, Power, GraduationCap, FileText, RefreshCw
 } from 'lucide-react';
 import Attendance from './Attendance';
 import Timetable from './Timetable';
 import TeacherManagement from './TeacherManagement';
 import { authFetch } from '../utils/auth';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000' : '');
 const TEMP_PASSWORD_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
 const getFeeStudentId = (fee: ApiFee) =>
@@ -39,6 +40,7 @@ const createTemporaryPassword = () => {
 
 interface DashboardProps {
   role?: 'admin' | 'teacher';
+  onLogout?: () => void;
 }
 
 interface FeeSearchStudent {
@@ -79,12 +81,12 @@ interface AdmissionEnrollmentResult {
   emailSent: boolean;
 }
 
-export default function Dashboard({ role = 'admin' }: DashboardProps) {
+export default function Dashboard({ role = 'admin', onLogout }: DashboardProps) {
   const [students, setStudents] = useState<Student[]>([]);
   const [apiStudents, setApiStudents] = useState<ApiStudent[]>([]);
   const [fees, setFees] = useState<ApiFee[]>([]);
-  const [activeSection, setActiveSection] = useState<'students' | 'teachers' | 'fees' | 'admissions' | 'attendance' | 'timetable'>(
-    role === 'teacher' ? 'attendance' : 'students'
+  const [activeSection, setActiveSection] = useState<'dashboard' | 'students' | 'teachers' | 'fees' | 'admissions' | 'attendance' | 'timetable'>(
+    role === 'teacher' ? 'attendance' : 'dashboard'
   );
 
   const [search, setSearch] = useState('');
@@ -146,7 +148,7 @@ export default function Dashboard({ role = 'admin' }: DashboardProps) {
   const [studentNotice, setStudentNotice] = useState('');
   const [error, setError] = useState('');
 
-  const fetchStudents = async () => {
+  const fetchStudents = async (): Promise<ApiStudent[] | null> => {
     try {
       setLoading(true);
       setError('');
@@ -154,9 +156,11 @@ export default function Dashboard({ role = 'admin' }: DashboardProps) {
       const response = await authFetch(`${API_BASE_URL}/api/students`);
 
       const data = await response.json();
-      if (!response.ok) throw new Error(data.message || 'Unable to load students.');
+      if (!response.ok || !data.success || !Array.isArray(data.students)) {
+        throw new Error(data.message || 'Unable to load students.');
+      }
 
-      const backendStudents: ApiStudent[] = data.students || [];
+      const backendStudents: ApiStudent[] = data.students;
       setApiStudents(backendStudents);
 
       const mappedStudents: Student[] = backendStudents.map((student) => {
@@ -180,8 +184,10 @@ export default function Dashboard({ role = 'admin' }: DashboardProps) {
       });
 
       setStudents(mappedStudents);
+      return backendStudents;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.');
+      return null;
     } finally {
       setLoading(false);
     }
@@ -229,12 +235,23 @@ export default function Dashboard({ role = 'admin' }: DashboardProps) {
 
   useEffect(() => {
     if (role === 'admin') {
-      fetchStudents();
       fetchFees();
     } else {
       setActiveSection('attendance');
     }
   }, [role]);
+
+  useEffect(() => {
+    if (role === 'admin' && (activeSection === 'students' || activeSection === 'dashboard')) {
+      void fetchStudents();
+    }
+  }, [activeSection, role]);
+
+  useEffect(() => {
+    if (role === 'admin' && activeSection === 'dashboard') {
+      void fetchAdmissions();
+    }
+  }, [activeSection, role]);
 
   useEffect(() => {
     if (role === 'admin' && activeSection === 'admissions') {
@@ -525,7 +542,16 @@ export default function Dashboard({ role = 'admin' }: DashboardProps) {
       };
       setApprovalAdmissionId('');
       setAdmissionsNotice(data.message || 'Application approved and student enrolled.');
-      await Promise.all([fetchAdmissions(), fetchStudents(), fetchFees()]);
+      const [, refreshedStudents] = await Promise.all([
+        fetchAdmissions(),
+        fetchStudents(),
+        fetchFees(),
+      ]);
+      if (!refreshedStudents?.some((student) => student._id === data.student._id)) {
+        setAdmissionsError(
+          'Enrollment succeeded, but the Students list did not confirm the new record. Open Students and refresh to retry.'
+        );
+      }
       setAdmissionEnrollmentResult(enrollmentResult);
     } catch (approvalError) {
       setAdmissionsError(
@@ -884,80 +910,81 @@ export default function Dashboard({ role = 'admin' }: DashboardProps) {
   };
 
   return (
-    <div className="space-y-8 py-4">
-
-      {/* Dashboard Navigation */}
-      <div className="flex flex-wrap gap-3 border-b border-slate-200 pb-4">
-        {role === 'admin' && (
-          <>
+    <div className="fixed inset-0 z-40 flex h-screen w-screen overflow-hidden bg-slate-100">
+      <div className="flex h-full min-h-0 w-full gap-0 overflow-hidden">
+        {/* Main dashboard navigation */}
+        <aside className="h-full w-56 shrink-0 overflow-y-auto bg-[#102544] p-4 text-white shadow-xl lg:w-64">
+          <div className="mb-6 border-b border-white/10 px-2 pb-5">
+            <div className="flex items-center gap-3">
+              <div className="grid h-11 w-11 place-items-center rounded-xl bg-white/10 text-lg font-black">M</div>
+              <div><p className="text-lg font-extrabold tracking-wide">MELCA</p><p className="text-xs text-blue-200">Academy Management</p></div>
+            </div>
+          </div>
+          <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-blue-200">Main menu</p>
+          <nav className="grid grid-cols-1 gap-2">
+            {role === 'admin' && ([
+              { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+              { id: 'students', label: 'Students', icon: Users },
+              { id: 'teachers', label: 'Teachers', icon: GraduationCap },
+              { id: 'admissions', label: 'Admissions', icon: FileText },
+              { id: 'fees', label: 'Fee Management', icon: CreditCard },
+              { id: 'attendance', label: 'Attendance', icon: CalendarDays },
+              { id: 'timetable', label: 'Timetable', icon: CalendarClock },
+            ] as const).map((item) => {
+              const Icon = item.icon;
+              return (
+                <button key={item.id} type="button" onClick={() => setActiveSection(item.id)}
+                  className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${activeSection === item.id ? 'bg-white text-[#102544] shadow' : 'text-blue-100 hover:bg-white/10 hover:text-white'}`}>
+                  <Icon size={18} /><span>{item.label}</span>
+                </button>
+              );
+            })}
+            {role === 'teacher' && (
+              <>
+                <button type="button" onClick={() => setActiveSection('attendance')} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${activeSection === 'attendance' ? 'bg-white text-[#102544]' : 'text-blue-100 hover:bg-white/10'}`}><CalendarDays size={18}/>Attendance</button>
+                <button type="button" onClick={() => setActiveSection('timetable')} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${activeSection === 'timetable' ? 'bg-white text-[#102544]' : 'text-blue-100 hover:bg-white/10'}`}><CalendarClock size={18}/>Timetable</button>
+              </>
+            )}
+          </nav>
+          <div className="mt-8 rounded-xl border border-white/10 bg-white/5 p-3">
+            <p className="text-xs font-semibold text-blue-100">MELCA Academy</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-blue-200/70">Manage academic activities from one place.</p>
+          </div>
+          {onLogout && (
             <button
-              onClick={() => setActiveSection('students')}
-              className={`flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm ${
-                activeSection === 'students'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-              }`}
+              type="button"
+              onClick={onLogout}
+              className="mt-4 flex w-full items-center gap-3 rounded-xl border border-red-300/20 bg-red-500/10 px-3 py-3 text-left text-sm font-semibold text-red-100 transition hover:bg-red-500/20"
             >
-              <Users size={17} /> Students
+              <Power size={18} />
+              Logout
             </button>
+          )}
+        </aside>
 
-            <button
-              onClick={() => setActiveSection('teachers')}
-              className={`flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm ${
-                activeSection === 'teachers'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              <GraduationCap size={17} /> Teachers
-            </button>
-
-            <button
-              onClick={() => setActiveSection('fees')}
-              className={`flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm ${
-                activeSection === 'fees'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              <CreditCard size={17} /> Fees
-            </button>
-
-            <button
-              onClick={() => setActiveSection('admissions')}
-              className={`flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm ${
-                activeSection === 'admissions'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              <FileText size={17} /> Admissions
-            </button>
-          </>
-        )}
-
-        <button
-          onClick={() => setActiveSection('attendance')}
-          className={`flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm ${
-            activeSection === 'attendance'
-              ? 'bg-blue-600 text-white'
-              : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-          }`}
-        >
-          <CalendarDays size={17} /> Attendance
-        </button>
-
-        <button
-          onClick={() => setActiveSection('timetable')}
-          className={`flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm ${
-            activeSection === 'timetable'
-              ? 'bg-blue-600 text-white'
-              : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
-          }`}
-        >
-          <CalendarClock size={17} /> Timetable
-        </button>
-      </div>
+        <main className="h-full min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6 lg:p-8">
+          {role === 'admin' && activeSection === 'dashboard' && (
+            <section className="space-y-6">
+              <div className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-7">
+                <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-600">Overview</p><h1 className="mt-1 text-2xl font-extrabold text-slate-900 sm:text-3xl">Academy Dashboard</h1><p className="mt-2 text-sm text-slate-500">Welcome back. Here is your academy at a glance.</p></div>
+                <div className="flex flex-wrap gap-2"><button type="button" onClick={() => setActiveSection('students')} className="rounded-xl bg-[#164e91] px-4 py-3 text-sm font-semibold text-white hover:bg-[#103d73]"><Users className="mr-2 inline" size={16}/>View Students</button><button type="button" onClick={() => setActiveSection('admissions')} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Plus className="mr-2 inline" size={16}/>Admissions</button></div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {[
+                  { label: 'Total Students', value: loading ? '...' : totalStudents.toLocaleString(), detail: 'Registered students', icon: Users, tone: 'bg-blue-50 text-blue-700' },
+                  { label: 'Total Fee Received', value: feesLoading ? '...' : formatFeeAmount(totalReceived), detail: 'Recorded payments', icon: CreditCard, tone: 'bg-emerald-50 text-emerald-700' },
+                  { label: 'Outstanding Fees', value: feesLoading ? '...' : formatFeeAmount(pendingRevenue), detail: 'Remaining balance', icon: CalendarClock, tone: 'bg-amber-50 text-amber-700' },
+                  { label: 'Pending Admissions', value: admissionsLoading ? '...' : admissions.filter((item) => item.status === 'pending').length.toLocaleString(), detail: 'Awaiting review', icon: FileText, tone: 'bg-violet-50 text-violet-700' },
+                ].map((stat) => { const Icon = stat.icon; return <div key={stat.label} className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm"><div className="flex items-center justify-between"><p className="text-sm font-semibold text-slate-500">{stat.label}</p><span className={`grid h-10 w-10 place-items-center rounded-xl ${stat.tone}`}><Icon size={19}/></span></div><p className="mt-4 break-words text-2xl font-extrabold text-slate-900">{stat.value}</p><p className="mt-1 text-xs text-slate-400">{stat.detail}</p></div>; })}
+              </div>
+              <div className="grid gap-5 xl:grid-cols-[1.35fr_1fr]">
+                <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm sm:p-6"><div className="mb-5 flex items-center justify-between"><div><h2 className="text-lg font-bold text-slate-900">Quick access</h2><p className="mt-1 text-sm text-slate-500">Open a section to manage academy records.</p></div><LayoutDashboard className="text-slate-300" size={22}/></div><div className="grid gap-3 sm:grid-cols-2">
+                  {[{ label: 'Manage Students', desc: 'Profiles, records and accounts', id: 'students', icon: Users },{ label: 'Manage Teachers', desc: 'Teacher information and records', id: 'teachers', icon: GraduationCap },{ label: 'Manage Admissions', desc: 'Review and enroll applicants', id: 'admissions', icon: FileText },{ label: 'Manage Fees', desc: 'Fee assignments and payments', id: 'fees', icon: CreditCard },{ label: 'Attendance', desc: 'Daily attendance records', id: 'attendance', icon: CalendarDays },{ label: 'Timetable', desc: 'Class schedules and timing', id: 'timetable', icon: CalendarClock }].map((item) => { const Icon = item.icon; return <button key={item.id} type="button" onClick={() => setActiveSection(item.id as typeof activeSection)} className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 text-left transition hover:border-blue-300 hover:bg-blue-50/50"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700"><Icon size={19}/></span><span className="min-w-0"><span className="block text-sm font-bold text-slate-800">{item.label}</span><span className="mt-1 block text-xs text-slate-500">{item.desc}</span></span></button>; })}
+                </div></div>
+                <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm sm:p-6"><h2 className="text-lg font-bold text-slate-900">Admission overview</h2><p className="mt-1 text-sm text-slate-500">Latest application status</p>{admissionsLoading ? <p className="py-8 text-sm text-slate-500">Loading admissions...</p> : admissionsError ? <p className="py-8 text-sm text-rose-600">{admissionsError}</p> : admissions.length === 0 ? <p className="py-8 text-sm text-slate-500">No admission applications found.</p> : <div className="mt-4 space-y-3">{admissions.slice(0, 5).map((admission) => <div key={admission._id} className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3 last:border-0"><div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-800">{admission.firstName} {admission.lastName}</p><p className="truncate text-xs text-slate-500">{admission.course || admission.courseType}</p></div><span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold capitalize ${admission.status === 'approved' ? 'bg-emerald-50 text-emerald-700' : admission.status === 'rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700'}`}>{admission.status}</span></div>)}<button type="button" onClick={() => setActiveSection('admissions')} className="mt-2 text-sm font-bold text-blue-700 hover:text-blue-900">View all admissions →</button></div>}</div>
+              </div>
+            </section>
+          )}
 
       {/* Attendance */}
       {activeSection === 'attendance' && <Attendance />}
@@ -1394,6 +1421,9 @@ export default function Dashboard({ role = 'admin' }: DashboardProps) {
               <span className="rounded-full bg-emerald-50 px-3 py-1.5 font-bold text-emerald-700">
                 Enrolled {admissions.filter((item) => Boolean(item.student)).length}
               </span>
+              <span className="rounded-full bg-blue-50 px-3 py-1.5 font-bold text-blue-700">
+                Approved, not enrolled {admissions.filter((item) => item.status === 'approved' && !item.student).length}
+              </span>
             </div>
           </div>
 
@@ -1585,6 +1615,15 @@ export default function Dashboard({ role = 'admin' }: DashboardProps) {
             </div>
 
             <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => void fetchStudents()}
+                disabled={loading}
+                className="flex items-center gap-2 px-5 py-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-sm shadow-sm disabled:opacity-50"
+              >
+                <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+                Refresh Students
+              </button>
               <button onClick={exportCSV} className="flex items-center gap-2 px-5 py-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-sm shadow-sm">
                 <Download className="h-4 w-4" /> Export CSV
               </button>
@@ -2222,6 +2261,8 @@ export default function Dashboard({ role = 'admin' }: DashboardProps) {
           </div>
         </div>
       )}
+        </main>
+      </div>
     </div>
   );
 }
