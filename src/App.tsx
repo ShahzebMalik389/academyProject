@@ -459,107 +459,151 @@ export default function App() {
       </main>
 
       {/* Public-site footer is hidden inside the full-screen admin workspace. */}
-      {!(activeTab === 'dashboard' && authUser?.role === 'admin') && <footer className="bg-[#0C1D38] text-slate-300 mt-12">
+      ```tsx
+{!(activeTab === 'dashboard' && authUser?.role === 'admin') && (
+  <footer className="relative mt-12 overflow-hidden bg-[#07172E] text-slate-300">
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
+    {/* Decorative Background */}
+    <div className="pointer-events-none absolute -top-32 -right-32 h-72 w-72 rounded-full bg-blue-500/10 blur-[100px]" />
+    <div className="pointer-events-none absolute -bottom-32 -left-32 h-72 w-72 rounded-full bg-amber-400/10 blur-[100px]" />
 
-          <div className="space-y-4">
-            <button
-              onClick={() => navigateTo('home')}
-              className="flex items-center gap-3 text-left"
-            >
-              <div className="h-12 w-12 rounded-xl bg-white flex items-center justify-center overflow-hidden">
-                <img src={logo2} alt="MELCA Logo" className="h-full w-full object-contain p-1" />
-              </div>
+    <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 py-14 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 lg:gap-10 lg:px-12">
 
-              <div>
-                <h3 className="text-xl font-black text-white tracking-tight">MELCA</h3>
-                <p className="text-[9px] uppercase tracking-widest text-blue-200">
-                  Academy
-                </p>
-              </div>
-            </button>
+      {/* Academy Information */}
+      <div className="space-y-5 sm:col-span-2 lg:col-span-1">
 
-            <p className="text-sm text-slate-400 leading-7 max-w-sm">
-              Muslim English Language & Computer Academy provides quality English language and computer education to help students build their future.
-            </p>
+        <button
+          onClick={() => navigateTo('home')}
+          className="group flex items-center gap-3 text-left"
+        >
+          <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-white p-1 shadow-lg transition duration-300 group-hover:scale-105">
+            <img
+              src={logo2}
+              alt="MELCA Academy Logo"
+              className="h-full w-full object-contain"
+            />
           </div>
 
           <div>
-            <h4 className="text-sm font-bold uppercase tracking-widest text-white mb-5">
-              Our Programs
-            </h4>
-
-            <ul className="space-y-3 text-sm text-slate-400">
-              <li>Beginner, Intermediate & Advanced English</li>
-              <li>Academic IELTS & PTE Preparation</li>
-              <li>CIT & DIT Certified Diplomas</li>
-              <li>Full-Stack Web Development</li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-sm font-bold uppercase tracking-widest text-white mb-5">
-              Quick Links
-            </h4>
-
-            <ul className="space-y-3 text-sm">
-              <li>
-                <button
-                  onClick={() => navigateTo('courses')}
-                  className="text-slate-400 hover:text-white transition-colors"
-                >
-                  Explore Courses & Fees
-                </button>
-              </li>
-
-              <li>
-                <button
-                  onClick={() => navigateTo('studentPortal')}
-                  className="text-slate-400 hover:text-white transition-colors"
-                >
-                  Student Learning Portal
-                </button>
-              </li>
-
-              <li>
-                <button
-                  onClick={() => navigateTo('contact')}
-                  className="text-slate-400 hover:text-white transition-colors"
-                >
-                  Admissions & Contact
-                </button>
-              </li>
-
-              <li>
-                <button
-                  onClick={() => navigateTo('login')}
-                  className="text-slate-400 hover:text-white transition-colors"
-                >
-                  Account Login
-                </button>
-              </li>
-            </ul>
-          </div>
-
-        </div>
-
-        <div className="border-t border-white/10">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-            <p>
-              © {new Date().getFullYear()} Muslim English Language & Computer Academy. All rights reserved.
+            <h3 className="text-2xl font-black tracking-wide text-white">
+              MELCA
+            </h3>
+            <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-amber-400">
+              Academy
             </p>
-
-            <button
-              onClick={() => navigateTo('contact')}
-              className="hover:text-white transition-colors"
-            >
-              Contact Academy
-            </button>
           </div>
-        </div>
+        </button>
 
-      </footer>}
+        <p className="max-w-sm text-sm leading-7 text-slate-400">
+          Muslim English Language & Computer Academy provides quality English language and computer education to empower students and build a brighter future.
+        </p>
+
+        <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/20 bg-amber-400/5 px-4 py-2">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-amber-400" />
+          <span className="text-xs font-semibold text-amber-300">
+            Empowering Education Since 2020
+          </span>
+        </div>
+      </div>
+
+      {/* Programs */}
+      <div>
+        <h4 className="mb-6 text-sm font-extrabold uppercase tracking-[0.18em] text-white">
+          Our Programs
+        </h4>
+
+        <ul className="space-y-4 text-sm text-slate-400">
+          {[
+            'Beginner to Advanced English',
+            'Academic IELTS & PTE Preparation',
+            'CIT & DIT Diplomas',
+            'Full-Stack Web Development',
+            'Programming & Computer Skills',
+          ].map((program) => (
+            <li
+              key={program}
+              className="flex items-start gap-3 transition-colors hover:text-amber-300"
+            >
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+              {program}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Quick Links */}
+      <div>
+        <h4 className="mb-6 text-sm font-extrabold uppercase tracking-[0.18em] text-white">
+          Quick Links
+        </h4>
+
+        <ul className="space-y-4 text-sm">
+          {[
+            { label: 'Home', id: 'home' },
+            { label: 'Explore Courses', id: 'courses' },
+            { label: 'Student Portal', id: 'studentPortal' },
+            { label: 'Contact & Admissions', id: 'contact' },
+            { label: 'Account Login', id: 'login' },
+          ].map((link) => (
+            <li key={link.id}>
+              <button
+                onClick={() => navigateTo(link.id)}
+                className="group flex items-center gap-2 text-slate-400 transition-all duration-300 hover:translate-x-1 hover:text-amber-300"
+              >
+                <span className="text-amber-400 opacity-0 transition-opacity group-hover:opacity-100">
+                  →
+                </span>
+                {link.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Contact */}
+      <div>
+        <h4 className="mb-6 text-sm font-extrabold uppercase tracking-[0.18em] text-white">
+          Get In Touch
+        </h4>
+
+        <p className="mb-5 text-sm leading-7 text-slate-400">
+          Have questions about admissions or courses? Our team is ready to help.
+        </p>
+
+        <button
+          onClick={() => navigateTo('contact')}
+          className="group inline-flex items-center gap-3 rounded-xl border border-amber-400/40 bg-amber-400/10 px-5 py-3 text-sm font-bold text-amber-300 transition-all duration-300 hover:-translate-y-1 hover:bg-amber-400 hover:text-[#07172E] hover:shadow-lg hover:shadow-amber-400/10"
+        >
+          Contact Academy
+          <span className="transition-transform group-hover:translate-x-1">
+            →
+          </span>
+        </button>
+      </div>
+
+    </div>
+
+    {/* Bottom Footer */}
+    <div className="relative border-t border-white/10">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-6 text-center sm:flex-row sm:px-8 sm:text-left lg:px-12">
+
+        <p className="text-xs leading-6 text-slate-500">
+          © {new Date().getFullYear()} Muslim English Language & Computer Academy.
+          <span className="block sm:inline"> All rights reserved.</span>
+        </p>
+
+        <button
+          onClick={() => navigateTo('home')}
+          className="text-xs font-semibold text-slate-400 transition-colors hover:text-amber-300"
+        >
+          Designed for a Better Future
+        </button>
+
+      </div>
+    </div>
+
+  </footer>
+)}
     </div>
   );
 }
