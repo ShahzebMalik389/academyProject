@@ -124,7 +124,7 @@ export default function Login({ onLogin, notice }: LoginProps) {
         <div className="grid lg:grid-cols-[0.9fr_1.1fr] min-h-[650px]">
 
           {/* LEFT BRANDING */}
-          <section className="relative flex flex-col justify-between overflow-hidden bg-[#0B1930] px-7 py-9 sm:px-11 sm:py-12 lg:px-12">
+        <section className="relative hidden flex-col justify-between overflow-hidden bg-[#0B1930] px-7 py-9 sm:px-11 sm:py-12 lg:flex lg:px-12">
 
             <div className="absolute -right-36 top-20 h-96 w-96 rounded-full border border-[#D5B77A]/20" />
             <div className="absolute -right-24 top-32 h-72 w-72 rounded-full border border-[#D5B77A]/20" />

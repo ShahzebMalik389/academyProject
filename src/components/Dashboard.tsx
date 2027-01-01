@@ -978,7 +978,7 @@ export default function Dashboard({ role = 'admin', onLogout }: DashboardProps) 
                 ].map((stat) => { const Icon = stat.icon; return <div key={stat.label} className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm"><div className="flex items-center justify-between"><p className="text-sm font-semibold text-slate-500">{stat.label}</p><span className={`grid h-10 w-10 place-items-center rounded-xl ${stat.tone}`}><Icon size={19}/></span></div><p className="mt-4 break-words text-2xl font-extrabold text-slate-900">{stat.value}</p><p className="mt-1 text-xs text-slate-400">{stat.detail}</p></div>; })}
               </div>
               <div className="grid gap-5 xl:grid-cols-[1.35fr_1fr]">
-                <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm sm:p-6"><div className="mb-5 flex items-center justify-between"><div><h2 className="text-lg font-bold text-slate-900">Quick access</h2><p className="mt-1 text-sm text-slate-500">Open a section to manage academy records.</p></div><LayoutDashboard className="text-slate-300" size={22}/></div><div className="grid gap-3 sm:grid-cols-2">
+               <div className="hidden rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm md:block sm:p-6"><div className="mb-5 flex items-center justify-between"><div><h2 className="text-lg font-bold text-slate-900">Quick access</h2><p className="mt-1 text-sm text-slate-500">Open a section to manage academy records.</p></div><LayoutDashboard className="text-slate-300" size={22}/></div><div className="grid gap-3 sm:grid-cols-2">
                   {[{ label: 'Manage Students', desc: 'Profiles, records and accounts', id: 'students', icon: Users },{ label: 'Manage Teachers', desc: 'Teacher information and records', id: 'teachers', icon: GraduationCap },{ label: 'Manage Admissions', desc: 'Review and enroll applicants', id: 'admissions', icon: FileText },{ label: 'Manage Fees', desc: 'Fee assignments and payments', id: 'fees', icon: CreditCard },{ label: 'Attendance', desc: 'Daily attendance records', id: 'attendance', icon: CalendarDays },{ label: 'Timetable', desc: 'Class schedules and timing', id: 'timetable', icon: CalendarClock }].map((item) => { const Icon = item.icon; return <button key={item.id} type="button" onClick={() => setActiveSection(item.id as typeof activeSection)} className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 text-left transition hover:border-blue-300 hover:bg-blue-50/50"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700"><Icon size={19}/></span><span className="min-w-0"><span className="block text-sm font-bold text-slate-800">{item.label}</span><span className="mt-1 block text-xs text-slate-500">{item.desc}</span></span></button>; })}
                 </div></div>
                 <div className="rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm sm:p-6"><h2 className="text-lg font-bold text-slate-900">Admission overview</h2><p className="mt-1 text-sm text-slate-500">Latest application status</p>{admissionsLoading ? <p className="py-8 text-sm text-slate-500">Loading admissions...</p> : admissionsError ? <p className="py-8 text-sm text-rose-600">{admissionsError}</p> : admissions.length === 0 ? <p className="py-8 text-sm text-slate-500">No admission applications found.</p> : <div className="mt-4 space-y-3">{admissions.slice(0, 5).map((admission) => <div key={admission._id} className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3 last:border-0"><div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-800">{admission.firstName} {admission.lastName}</p><p className="truncate text-xs text-slate-500">{admission.course || admission.courseType}</p></div><span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold capitalize ${admission.status === 'approved' ? 'bg-emerald-50 text-emerald-700' : admission.status === 'rejected' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700'}`}>{admission.status}</span></div>)}<button type="button" onClick={() => setActiveSection('admissions')} className="mt-2 text-sm font-bold text-blue-700 hover:text-blue-900">View all admissions →</button></div>}</div>
@@ -1604,7 +1604,7 @@ export default function Dashboard({ role = 'admin', onLogout }: DashboardProps) 
               {studentNotice}
             </div>
           )}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4">
             <div>
               <h1 className="text-3xl font-extrabold tracking-tight text-slate-800">
                 Student Entry Database
@@ -1642,7 +1642,7 @@ export default function Dashboard({ role = 'admin', onLogout }: DashboardProps) 
           )}
 
           {/* Analytics */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 p-4 gap-5">
             <div className="bg-white border border-slate-100 rounded-2xl p-6 flex items-center gap-5 shadow-sm">
               <div className="h-12 w-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
                 <Users className="h-6 w-6" />
@@ -1705,7 +1705,7 @@ export default function Dashboard({ role = 'admin', onLogout }: DashboardProps) 
           </div>
 
           {/* Search and Filter */}
-          <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm flex flex-col md:flex-row gap-4 justify-between items-center">
+          <div className="bg-white border  border-slate-100 rounded-2xl p-5 mb-4 shadow-sm flex flex-col md:flex-row gap-4 justify-between items-center">
             <div className="relative w-full md:max-w-md">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <input

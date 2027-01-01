@@ -219,17 +219,7 @@ export default function Contact() {
         <p className="mt-6 text-[10px] font-bold uppercase tracking-[0.3em] text-blue-100/65">
           MELCA Academy · Learn · Grow · Succeed
         </p>
-        <h1 className="mt-3 text-3xl font-black tracking-tight text-white sm:text-5xl lg:text-[3.5rem]">
-          Start Your Learning
-          <span className="mt-1 block bg-gradient-to-r from-[#d6b66f] via-[#fff0c1] to-[#c79b50] bg-clip-text text-transparent">
-            Journey
-          </span>
-        </h1>
-        <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-blue-50/75 sm:text-base">
-          Take the next step toward your goals with expert-led English and IT
-          programs. Share your details and our admissions team will help you
-          find the right path.
-        </p>
+       
       </header>
 
       <div className="relative z-10 grid items-stretch gap-6 lg:grid-cols-[minmax(290px,0.78fr)_minmax(0,1.42fr)] lg:gap-8">
